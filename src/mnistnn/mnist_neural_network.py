@@ -27,8 +27,8 @@ class MNISTNeuralNetwork:
     - ConvLayer: 32 -> 64 channels, ReLU (no built-in pool)
     - MaxPoolLayer: 2x2
     - FlattenLayer
-    - DenseLayer: 3136 -> 256 with ReLU and dropout 0.2
-    - DenseLayer: 256 -> 10 with Softmax
+    - DenseLayer: 3136 -> 512 with ReLU and dropout 0.3
+    - DenseLayer: 512 -> 10 with Softmax
     """
 
     def __init__(self) -> None:
@@ -57,12 +57,12 @@ class MNISTNeuralNetwork:
             # in this case 64 * 7 * 7 = 3136
             DenseLayer(
                 input_size=_FLAT_FEATURES,
-                output_size=256,
+                output_size=512,
                 activation=ReLU(),
-                dropout_rate=0.2,
+                dropout_rate=0.3,
             ),
             DenseLayer(
-                input_size=256, output_size=10, activation=SoftmaxStable()
+                input_size=512, output_size=10, activation=SoftmaxStable()
             ),
         ]
         self.loss_fn: Loss = CrossEntropyLoss()
@@ -118,7 +118,7 @@ class MNISTNeuralNetwork:
         self,
         learning_rate: float,
         momentum: float = 0.9,
-        weight_decay: float = 1e-4,
+        weight_decay: float = 2e-4,
     ) -> None:
         """Update weights and biases using SGD with momentum and L2 decay."""
         trainable_layers: list[LayerParent] = self._trainable_layers()
@@ -158,7 +158,7 @@ class MNISTNeuralNetwork:
         y: np.ndarray,
         learning_rate: float,
         momentum: float = 0.9,
-        weight_decay: float = 1e-4,
+        weight_decay: float = 2e-4,
     ) -> float:
         """Perform a single training step."""
         predictions: np.ndarray = self.forward(x, training=True)
