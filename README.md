@@ -22,16 +22,17 @@ Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on wei
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Prior completed runs in `log/mnist-training.log`: dense **256** best **99.50%**; dense **512** (16 ep, dropout 0.2) best **99.49%**. A tuned dense-512 retrain (24 ep, dropout 0.3, weight decay `2e-4`, LR decay 0.96) is next — refresh this table when it finishes.
+Training loss is mean batch cross-entropy over the epoch. Numbers below are from the completed default run logged in `log/mnist-training.log` (32/64 convs, dense 512, dropout 0.3, mild shift/rotate, 24 epochs, weight decay `2e-4`, LR decay 0.96) and confirmed by the restored `models/mnist_cnn.npz`.
 
 | Metric | Value |
 |---|---|
-| Test accuracy (prior dense-256 saved best) | **99.50%** (epoch 11) |
-| Test accuracy (prior dense-512 saved best) | **99.49%** (epoch 15) |
-| Epochs (new default) | 24 |
-| Wall time (CPU, prior dense-512 16-ep run) | ~3.5 hours (12691.42s) |
+| Test accuracy (saved / best epoch) | **99.53%** (epoch 17) |
+| Test accuracy (final epoch) | 99.50% |
+| Train loss (final epoch) | 0.0160 |
+| Epochs | 24 |
+| Wall time (CPU) | ~6.0 hours (21469.33s) |
 
-**How to read these numbers:** report the **saved** test accuracy in `models/mnist_cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
+**How to read these numbers:** report the **saved** test accuracy (**99.53%**) in `models/mnist_cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
 
 ## Tooling
 
