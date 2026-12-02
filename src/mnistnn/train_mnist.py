@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 
+from mnistnn.data_config import NUM_CLASSES
 from mnistnn.log_config import configure_file_logging
 from mnistnn.mnist_data_loader import (
     MNISTDataLoader as MNISTDataLoader,
@@ -29,8 +30,8 @@ logger = logging.getLogger(__name__)
 LEARNING_RATE_DECAY: float = 0.96
 LEARNING_RATE_FLOOR: float = 1e-4
 MODELS_DIR: Path = Path(__file__).resolve().parents[2] / 'models'
-DEFAULT_WEIGHTS_PATH: Path = MODELS_DIR / 'mnist_cnn.npz'
-BEST_WEIGHTS_PATH: Path = MODELS_DIR / 'mnist_cnn_best.npz'
+DEFAULT_WEIGHTS_PATH: Path = MODELS_DIR / 'emnist-balanced-cnn.npz'
+BEST_WEIGHTS_PATH: Path = MODELS_DIR / 'emnist-balanced-cnn-best.npz'
 
 
 def _prepare_images(images: np.ndarray, dataset_name: str) -> np.ndarray:
@@ -168,10 +169,16 @@ def train_mnist(
         raise TypeError('Training labels must contain integer class indices')
     if not np.issubdtype(test_labels.dtype, np.integer):
         raise TypeError('Test labels must contain integer class indices')
-    if np.any((train_labels < 0) | (train_labels >= 10)):
-        raise ValueError('Training labels must be digits between 0 and 9')
-    if np.any((test_labels < 0) | (test_labels >= 10)):
-        raise ValueError('Test labels must be digits between 0 and 9')
+    if np.any((train_labels < 0) | (train_labels >= NUM_CLASSES)):
+        raise ValueError(
+            f'Training labels must be class indices between 0 and '
+            f'{NUM_CLASSES - 1}'
+        )
+    if np.any((test_labels < 0) | (test_labels >= NUM_CLASSES)):
+        raise ValueError(
+            f'Test labels must be class indices between 0 and '
+            f'{NUM_CLASSES - 1}'
+        )
 
     logger.info(
         'Loaded MNIST datasets (training: %d images, shape=%s, dtype=%s; '
@@ -217,9 +224,8 @@ def train_mnist(
         )
 
     rng: np.random.Generator = np.random.default_rng()
-    # generated one-hot encoded targets for the 10 classes (digits 0-9)
-    # Matrix 10 X 10
-    class_targets: np.ndarray = np.eye(10, dtype=np.float64)
+    # One-hot encoded targets for EMNIST Balanced classes (0 .. NUM_CLASSES-1)
+    class_targets: np.ndarray = np.eye(NUM_CLASSES, dtype=np.float64)
     current_learning_rate: float = learning_rate
     best_accuracy: float = -1.0
     best_epoch: int = -1

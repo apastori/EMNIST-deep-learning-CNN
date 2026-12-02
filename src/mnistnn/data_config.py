@@ -1,4 +1,4 @@
-"""Define file paths for the MNIST training and test datasets."""
+"""Define file paths for the EMNIST Balanced training and test datasets."""
 
 import os
 from os.path import join
@@ -9,6 +9,9 @@ from os.path import join
 
 BASE_DIR: str = os.path.dirname(os.path.abspath(__file__))
 input_path: str = os.path.join(BASE_DIR, "..", "data")
+
+# EMNIST Balanced: digits 0-9, uppercase A-Z, and 11 lowercase letters
+NUM_CLASSES: int = 47
 
 # Training data file paths dictionary
 dict_config_train: dict[str, str] = {
@@ -33,4 +36,4 @@ dict_config_test: dict[str, str] = {
 }
 
 # Export dictionaries for use in other Python files
-__all__: list[str] = ['dict_config_train', 'dict_config_test']
+__all__: list[str] = ['NUM_CLASSES', 'dict_config_train', 'dict_config_test']

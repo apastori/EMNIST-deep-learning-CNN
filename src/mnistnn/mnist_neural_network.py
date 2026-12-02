@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from mnistnn.conv_layer import ConvLayer
+from mnistnn.data_config import NUM_CLASSES
 from mnistnn.dense_layer import DenseLayer
 from mnistnn.flatten_layer import FlattenLayer
 from mnistnn.functions.CrossEntropyLoss import CrossEntropyLoss
@@ -19,7 +20,7 @@ _FLAT_FEATURES: int = 64 * 7 * 7
 
 
 class MNISTNeuralNetwork:
-    """Convolutional neural network for MNIST digit classification.
+    """Convolutional neural network for EMNIST Balanced classification.
 
     Architecture (channels-first input ``(N, 1, 28, 28)``):
     - ConvLayer: 1 -> 32 channels, ReLU (no built-in pool)
@@ -28,7 +29,7 @@ class MNISTNeuralNetwork:
     - MaxPoolLayer: 2x2
     - FlattenLayer
     - DenseLayer: 3136 -> 512 with ReLU and dropout 0.3
-    - DenseLayer: 512 -> 10 with Softmax
+    - DenseLayer: 512 -> 47 with Softmax
     """
 
     def __init__(self) -> None:
@@ -62,7 +63,9 @@ class MNISTNeuralNetwork:
                 dropout_rate=0.3,
             ),
             DenseLayer(
-                input_size=512, output_size=10, activation=SoftmaxStable()
+                input_size=512,
+                output_size=NUM_CLASSES,
+                activation=SoftmaxStable(),
             ),
         ]
         self.loss_fn: Loss = CrossEntropyLoss()

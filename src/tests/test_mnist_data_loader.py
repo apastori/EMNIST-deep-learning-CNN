@@ -166,7 +166,7 @@ class TestMNISTDataLoader:
     def test_training_labels_are_digits(
         self, data_loader: MNISTDataLoader
     ) -> None:
-        """Test that training labels are single digits (0-9)."""
+        """Test that training labels are EMNIST Balanced class indices (0-46)."""
         training_labels_dict: MNISTLabelsInfo
         _, training_labels_dict = data_loader.training_info
         labels_array: np.ndarray = training_labels_dict['labels']
@@ -175,9 +175,9 @@ class TestMNISTDataLoader:
                 f"Expected all training labels >= 0, "
                 f"found min: {np.min(labels_array)}"
             )
-        if not np.all(labels_array <= 9):
+        if not np.all(labels_array <= 46):
             raise AssertionError(
-                f"Expected all training labels <= 9, "
+                f"Expected all training labels <= 46, "
                 f"found max: {np.max(labels_array)}"
             )
 
@@ -326,7 +326,7 @@ class TestMNISTDataLoader:
     def test_test_labels_are_digits(
         self, data_loader: MNISTDataLoader
     ) -> None:
-        """Test that test labels are single digits (0-9)."""
+        """Test that test labels are EMNIST Balanced class indices (0-46)."""
         test_labels_dict: MNISTLabelsInfo
         _, test_labels_dict = data_loader.test_info
         labels_array: np.ndarray = test_labels_dict['labels']
@@ -335,9 +335,9 @@ class TestMNISTDataLoader:
                 f"Expected all test labels >= 0, "
                 f"found min: {np.min(labels_array)}"
             )
-        if not np.all(labels_array <= 9):
+        if not np.all(labels_array <= 46):
             raise AssertionError(
-                f"Expected all test labels <= 9, "
+                f"Expected all test labels <= 46, "
                 f"found max: {np.max(labels_array)}"
             )
 

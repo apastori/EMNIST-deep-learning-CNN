@@ -18,7 +18,7 @@ class TestMNISTNeuralNetwork:
         destination: MNISTNeuralNetwork = MNISTNeuralNetwork()
         batch: np.ndarray = rng.normal(size=(4, 1, 28, 28))
 
-        weight_path: Path = tmp_path / 'mnist_cnn.npz'
+        weight_path: Path = tmp_path / 'emnist-balanced-cnn.npz'
         source.save_weights(weight_path)
         destination.load_weights(weight_path)
 

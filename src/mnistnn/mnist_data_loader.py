@@ -1,9 +1,11 @@
-"""Load images and labels from MNIST binary data files."""
+"""Load images and labels from EMNIST binary data files."""
 
 import os
 from typing import TypedDict
 
 import numpy as np  # linear algebra
+
+from mnistnn.data_config import NUM_CLASSES
 
 
 class MNISTImagesInfo(TypedDict):
@@ -90,14 +92,16 @@ class MNISTDataLoader:
                 )
             # Read number of labels header
             num_labels: int = int.from_bytes(f.read(4), "big")
-            # Read label data, each label is a single digit between 0 and 9
-            # that is stored as a single byte
+            # Read label data; each label is a class index stored as one byte
             raw_bytes: bytes = f.read()
             labels = []
             for byte in raw_bytes:
                 labels.append(int(byte))
-            if any(label < 0 or label > 9 for label in labels):
-                raise ValueError("Labels must be digits between 0 and 9")
+            if any(label < 0 or label >= NUM_CLASSES for label in labels):
+                raise ValueError(
+                    f"Labels must be class indices between 0 and "
+                    f"{NUM_CLASSES - 1}"
+                )
             if len(labels) != num_labels:
                 raise ValueError("Label count does not match header")
         labels_dict: MNISTLabelsInfo = {

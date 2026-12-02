@@ -14,15 +14,15 @@ Channels-first input shape: `(N, 1, 28, 28)`.
 | 4 | MaxPool2D | 2×2, stride 2 → 7×7 |
 | 5 | Flatten | 64 × 7 × 7 = 3136 features |
 | 6 | Dense + ReLU + Dropout | 3136 → 512, dropout 0.3 |
-| 7 | Dense + Softmax | 512 → 10 class probabilities |
+| 7 | Dense + Softmax | 512 → 47 class probabilities |
 
 Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on weights only.
 
-**Best-epoch checkpointing:** after every epoch the trainer evaluates test accuracy. Whenever accuracy improves, weights are written to a temporary `models/mnist_cnn_best.npz`. When training finishes, that best checkpoint is restored into `models/mnist_cnn.npz` and the temporary file is deleted, so the official saved model is the best epoch (not necessarily the last).
+**Best-epoch checkpointing:** after every epoch the trainer evaluates test accuracy. Whenever accuracy improves, weights are written to a temporary `models/emnist-balanced-cnn-best.npz`. When training finishes, that best checkpoint is restored into `models/emnist-balanced-cnn.npz` and the temporary file is deleted, so the official saved model is the best epoch (not necessarily the last).
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Numbers below are from the completed default run logged in `log/mnist-training.log` (32/64 convs, dense 512, dropout 0.3, mild shift/rotate, 24 epochs, weight decay `2e-4`, LR decay 0.96) and confirmed by the restored `models/mnist_cnn.npz`.
+Training loss is mean batch cross-entropy over the epoch. Numbers below are from the completed default run logged in `log/emnist-balanced-training.log` (32/64 convs, dense 512, dropout 0.3, mild shift/rotate, 24 epochs, weight decay `2e-4`, LR decay 0.96) and confirmed by the restored `models/emnist-balanced-cnn.npz`.
 
 | Metric | Value |
 |---|---|
@@ -32,7 +32,7 @@ Training loss is mean batch cross-entropy over the epoch. Numbers below are from
 | Epochs | 24 |
 | Wall time (CPU) | ~6.0 hours (21469.33s) |
 
-**How to read these numbers:** report the **saved** test accuracy (**99.53%**) in `models/mnist_cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
+**How to read these numbers:** report the **saved** test accuracy (**99.53%**) in `models/emnist-balanced-cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
 
 ## Tooling
 
@@ -75,13 +75,13 @@ All of the commands below run `python -m mnistnn`, which calls `train_mnist()` w
 - L2 weight decay `2e-4` (weights only)
 - dropout `0.3` on the dense hidden layer (`3136 → 512`)
 - digit-safe train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
-- best-epoch checkpointing via temporary `models/mnist_cnn_best.npz`, then copy into `models/mnist_cnn.npz` and delete the temp file
+- best-epoch checkpointing via temporary `models/emnist-balanced-cnn-best.npz`, then copy into `models/emnist-balanced-cnn.npz` and delete the temp file
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
 - sample plots enabled (`visualize=True`)
 
-Training progress is written to `log/mnist-training.log`.
+Training progress is written to `log/emnist-balanced-training.log`.
 
-After a successful training run, the best-epoch weights are saved to `models/mnist_cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that file exists the network loads it, reports test accuracy, and skips training. Delete `models/mnist_cnn.npz`, or call `train_mnist(force_retrain=True)`, to force a full retrain.
+After a successful training run, the best-epoch weights are saved to `models/emnist-balanced-cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that file exists the network loads it, reports test accuracy, and skips training. Delete `models/emnist-balanced-cnn.npz`, or call `train_mnist(force_retrain=True)`, to force a full retrain.
 
 ### Invoke
 
@@ -130,7 +130,7 @@ To train without plot windows, set `PYTHONPATH` as above, then:
 python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False)"
 ```
 
-To force a full retrain even when `models/mnist_cnn.npz` already exists:
+To force a full retrain even when `models/emnist-balanced-cnn.npz` already exists:
 
 ```text
 python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False, force_retrain=True)"
