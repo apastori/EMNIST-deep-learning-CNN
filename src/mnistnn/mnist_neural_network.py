@@ -187,6 +187,57 @@ class MNISTNeuralNetwork:
         accuracy: float = float(np.mean(predictions == labels))
         return accuracy
 
+    def get_optimizer_velocities(
+        self,
+    ) -> tuple[list[np.ndarray] | None, list[np.ndarray] | None]:
+        """Return SGD momentum buffers, or ``(None, None)`` if unset."""
+        return (self._weight_velocities, self._bias_velocities)
+
+    def clear_optimizer_velocities(self) -> None:
+        """Drop SGD momentum buffers so the next step reinitializes them."""
+        self._weight_velocities = None
+        self._bias_velocities = None
+
+    def set_optimizer_velocities(
+        self,
+        weight_velocities: list[np.ndarray],
+        bias_velocities: list[np.ndarray],
+    ) -> None:
+        """Restore SGD momentum buffers for all trainable layers."""
+        trainable_count: int = len(self._trainable_layers())
+        if len(weight_velocities) != trainable_count:
+            raise ValueError(
+                f'Expected {trainable_count} weight velocity arrays, '
+                f'got {len(weight_velocities)}'
+            )
+        if len(bias_velocities) != trainable_count:
+            raise ValueError(
+                f'Expected {trainable_count} bias velocity arrays, '
+                f'got {len(bias_velocities)}'
+            )
+        for index, layer in enumerate(self._trainable_layers()):
+            weights: np.ndarray
+            bias: np.ndarray
+            weights, bias = layer.get_params()
+            if weight_velocities[index].shape != weights.shape:
+                raise ValueError(
+                    f'Weight velocity shape mismatch for layer {index}: '
+                    f'expected {weights.shape}, '
+                    f'got {weight_velocities[index].shape}'
+                )
+            if bias_velocities[index].shape != bias.shape:
+                raise ValueError(
+                    f'Bias velocity shape mismatch for layer {index}: '
+                    f'expected {bias.shape}, '
+                    f'got {bias_velocities[index].shape}'
+                )
+        self._weight_velocities = [
+            np.array(velocity, copy=True) for velocity in weight_velocities
+        ]
+        self._bias_velocities = [
+            np.array(velocity, copy=True) for velocity in bias_velocities
+        ]
+        
     def save_weights(self, path: str | Path) -> None:
         """Save trainable layer weights and biases to an ``.npz`` file."""
         arrays_model_weights: dict[str, np.ndarray] = {}
@@ -221,5 +272,4 @@ class MNISTNeuralNetwork:
                     )
                 weights[:] = loaded_weights
                 bias[:] = loaded_bias
-        self._weight_velocities = None
-        self._bias_velocities = None
+        self.clear_optimizer_velocities()

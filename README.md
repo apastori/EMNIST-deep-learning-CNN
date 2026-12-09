@@ -76,12 +76,15 @@ All of the commands below run `python -m mnistnn`, which calls `train_mnist()` w
 - dropout `0.3` on the dense hidden layer (`6272 → 512`)
 - digit-safe train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
 - best-epoch checkpointing via temporary `models/emnist-balanced-cnn-best.npz`, then copy into `models/emnist-balanced-cnn.npz` and delete the temp file
+- resume checkpointing after every completed epoch to `models/emnist-balanced-cnn-checkpoint.npz` (weights, SGD momentum, learning rate, best stats, RNG)
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
 - sample plots enabled (`visualize=True`)
 
 Training progress is written to `log/emnist-balanced-training.log`.
 
-After a successful training run, the best-epoch weights are saved to `models/emnist-balanced-cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that file exists the network loads it, reports test accuracy, and skips training. Delete `models/emnist-balanced-cnn.npz`, or call `train_mnist(force_retrain=True)`, to force a full retrain.
+**Multi-day / interruptible training:** after each fully completed epoch the trainer overwrites `models/emnist-balanced-cnn-checkpoint.npz`. If you stop with Ctrl+C or shut down the machine, run `make train` / `invoke train` again later and training resumes at the next epoch after the last completed one. Mid-epoch progress is discarded. When all epochs finish, the best weights are written to `models/emnist-balanced-cnn.npz` and the resume checkpoint is deleted.
+
+After a successful training run, the best-epoch weights are saved to `models/emnist-balanced-cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that final file exists the network loads it, reports test accuracy, and skips training. Delete `models/emnist-balanced-cnn.npz`, or call `train_mnist(force_retrain=True)`, to force a full retrain (this also deletes any resume checkpoint).
 
 ### Invoke
 
@@ -130,7 +133,7 @@ To train without plot windows, set `PYTHONPATH` as above, then:
 python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False)"
 ```
 
-To force a full retrain even when `models/emnist-balanced-cnn.npz` already exists:
+To force a full retrain even when `models/emnist-balanced-cnn.npz` or a resume checkpoint already exists:
 
 ```text
 python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False, force_retrain=True)"
