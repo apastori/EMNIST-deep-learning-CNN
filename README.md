@@ -1,6 +1,6 @@
-# Basic Deep Learning MNIST
+# Basic Deep Learning EMNIST
 
-From-scratch NumPy **CNN** for MNIST digit classification, plus Black, Ruff, and MyPy for code quality.
+From-scratch NumPy **CNN** for EMNIST Balanced character classification (47 classes), plus Black, Ruff, and MyPy for code quality.
 
 ## Architecture
 
@@ -26,13 +26,12 @@ Training loss is mean batch cross-entropy over the epoch. Numbers below are from
 
 | Metric | Value |
 |---|---|
-| Test accuracy (saved / best epoch) | **99.53%** (epoch 17) |
-| Test accuracy (final epoch) | 99.50% |
-| Train loss (final epoch) | 0.0160 |
+| Test accuracy (saved / best epoch) | **89.84%** (epoch 20) |
+| Test accuracy (final epoch) | 89.80% |
+| Train loss (final epoch) | 0.2267 |
 | Epochs | 24 |
-| Wall time (CPU) | ~6.0 hours (21469.33s) |
 
-**How to read these numbers:** report the **saved** test accuracy (**99.53%**) in `models/emnist-balanced-cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
+**How to read these numbers:** report the **saved** test accuracy (**89.84%**) in `models/emnist-balanced-cnn.npz` — that is the best-epoch checkpoint, not the final-epoch weights.
 
 ## Tooling
 
@@ -74,7 +73,7 @@ All of the commands below run `python -m mnistnn`, which calls `train_mnist()` w
 - SGD momentum 0.9
 - L2 weight decay `2e-4` (weights only)
 - dropout `0.3` on the dense hidden layer (`6272 → 512`)
-- digit-safe train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
+- character-safe train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
 - best-epoch checkpointing via temporary `models/emnist-balanced-cnn-best.npz`, then copy into `models/emnist-balanced-cnn.npz` and delete the temp file
 - resume checkpointing after every completed epoch to `models/emnist-balanced-cnn-checkpoint.npz` (weights, SGD momentum, learning rate, best stats, RNG)
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
@@ -145,7 +144,7 @@ You can use either `make` or `invoke` to run the following commands:
 
 | Command | Makefile | Invoke | Description |
 |---|---|---|---|
-| **Train Network** | `make train` | `invoke train` | Trains the MNIST network (`python -m mnistnn`). |
+| **Train Network** | `make train` | `invoke train` | Trains the EMNIST Balanced CNN (`python -m mnistnn`). |
 | **Format Code** | `make format` | `invoke format` | Formats the code using Black. |
 | **Check Formatting** | `make format-check` | `invoke format-check` | Checks if the code is formatted correctly without making changes. |
 | **Lint Code** | `make lint` | `invoke lint` | Lints the code with Ruff to find potential issues. |
